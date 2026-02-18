@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador UX/UI - Entregable 2 | TUCEMD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0fdfa; color: #1f2937; } /* Fondo más "teal" para diferenciar de la unidad 1 */
+        
+        /* Animaciones */
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .crisis-active { animation: pulse-red 2s infinite; border-color: #ef4444 !important; }
+        
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up { animation: slide-up 0.4s ease-out forwards; }
+
+        .card { background: white; border-radius: 0.75rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        
+        .canvas-toggle {
+            cursor: pointer; background-color: #f1f5f9; border-radius: 0.5rem; padding: 1rem;
+            transition: background-color 0.2s;
+        }
+        .canvas-toggle:hover { background-color: #e2e8f0; }
+        .canvas-content { 
+            max-height: 0; overflow: hidden; transition: max-height 0.3s ease-in-out; 
+            border-top: 1px solid #e2e8f0; margin-top: -1px;
+        }
+        .canvas-content.open { max-height: 3500px; padding-top: 1rem; }
+
+        /* Estilos de Validación */
+        .input-error { border-color: #ef4444 !important; background-color: #fef2f2; }
+        .input-success { border-color: #22c55e !important; background-color: #f0fdf4; }
+        .validation-msg { font-size: 0.75rem; margin-top: 0.25rem; min-height: 1.25rem; transition: all 0.3s; }
+        .text-error { color: #ef4444; }
+        .text-success { color: #16a34a; }
+        .text-hint { color: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">🎨</span>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">Simulador UX/UI (Unidad 2)</h1>
+                        <p class="text-xs text-gray-500">Validación de Identidad, Journey y Arquitectura</p>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 flex items-center">
+                        <span class="w-2 h-2 bg-teal-500 rounded-full mr-2"></span> Entregable 2
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <div class="mb-8 text-center sm:text-left">
+            <h2 class="text-3xl font-bold text-gray-800">Laboratorio de Experiencia de Usuario</h2>
+            <p class="mt-2 text-gray-600 max-w-3xl">
+                Carga las definiciones de <b>Identidad de Marca, Buyer Persona y Arquitectura</b> para poner a prueba tu diseño.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-4 space-y-6">
+                
+                <div class="card p-6 border-t-4 border-teal-500">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                        <span class="mr-2">📐</span> Configuración de Diseño
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tutor/Profesor Asignado <span class="text-red-500">*</span></label>
+                            <select id="tutor-name" class="w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border bg-white" onchange="validateForm()">
+                                <option value="">-- Seleccione su Tutor --</option>
+                                <option value="Juan Ruiz Díaz">Juan Ruiz Díaz</option>
+                                <option value="Cristian Duarte">Cristian Duarte</option>
+                                <option value="Eugenia Nagera">Eugenia Nagera</option>
+                                <option value="Darío Niro">Darío Niro</option>
+                                <option value="Natanael Soberón">Natanael Soberón</option>
+                                <option value="Pablo Escaf">Pablo Escaf</option>
+                                <option value="Pablo Molina">Pablo Molina</option>
+                            </select>
+                            <p id="msg-tutor" class="validation-msg text-hint">Seleccione el profesor.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Identificador de Grupo <span class="text-red-500">*</span></label>
+                            <input type="text" id="group-id" placeholder="Ej: GRUPO-UX-01" class="w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border" oninput="validateField(this, 'text', 3)">
+                            <p id="msg-group-id" class="validation-msg text-hint">Mínimo 3 caracteres.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Modelo de Negocio</label>
+                            <select id="business-model" class="w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 p-2 border bg-white">
+                                <option value="retail">🛍️ Retail / Masivo</option>
+                                <option value="b2b">🏭 B2B Industrial</option>
+                                <option value="services">💼 Servicios / SaaS</option>
+                                <option value="dnvb">📱 DNVB / Nicho</option>
+                            </select>
+                        </div>
+                        
+                        <div class="border border-gray-300 rounded-lg">
+                            <div class="canvas-toggle flex justify-between items-center" onclick="toggleCanvasForm()">
+                                <h4 class="text-sm font-bold text-gray-700 flex items-center">
+                                    <span id="canvas-status-icon" class="mr-2 text-red-500">🔴</span> CANVAS DE DISEÑO & UX
+                                </h4>
+                                <span id="canvas-arrow" class="text-lg transform rotate-0 transition-transform duration-300">▼</span>
+                            </div>
+                            
+                            <div id="canvas-form-content" class="canvas-content p-4 open"> <p class="text-xs text-gray-500 mb-3 font-semibold text-teal-700">Basado en Consigna Entregable 2</p>
+                                <div class="space-y-4">
+                                    
+                                    <div class="p-3 bg-gray-50 rounded-md border border-gray-200 space-y-2">
+                                        <label class="block text-xs font-bold text-teal-700">1. IDENTIDAD DE MARCA</label>
+                                        
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700">Nombre de Marca y Arquetipo <span class="text-red-500">*</span></label>
+                                            <input type="text" id="ux-brand" class="w-full p-2 border border-gray-300 rounded text-sm" placeholder="Ej: Nike (El Héroe)" oninput="validateField(this, 'text', 3)">
+                                            <p id="msg-ux-brand" class="validation-msg text-hint">Defina la personalidad.</p>
+                                        </div>
+                                        
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700">Promesa de Marca (Tagline) <span class="text-red-500">*</span></label>
+                                            <textarea id="ux-promise" class="w-full p-2 border border-gray-300 rounded text-sm" rows="2" placeholder="Ej: Just Do It / Innovación accesible" oninput="validateField(this, 'longText', 10)"></textarea>
+                                            <p id="msg-ux-promise" class="validation-msg text-hint">¿Qué comunica visualmente?</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-3 bg-gray-50 rounded-md border border-gray-200 space-y-2">
+                                        <label class="block text-xs font-bold text-teal-700">2. BUYER PERSONA & JOURNEY</label>
+                                        
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700">Nombre del Buyer Persona <span class="text-red-500">*</span></label>
+                                            <input type="text" id="ux-persona" class="w-full p-2 border border-gray-300 rounded text-sm" placeholder="Ej: Gerente Claudia / Gamer Lucas" oninput="validateField(this, 'text', 3)">
+                                            <p id="msg-ux-persona" class="validation-msg text-hint">Identifique a su usuario.</p>
+                                        </div>
+                                        
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700">Principal "Pain Point" (Dolor) <span class="text-red-500">*</span></label>
+                                            <input type="text" id="ux-pain" class="w-full p-2 border border-gray-300 rounded text-sm" placeholder="Ej: No encuentra talles / Falta info técnica" oninput="validateField(this, 'text', 5)">
+                                            <p id="msg-ux-pain" class="validation-msg text-hint">¿Qué problema resuelve la UX?</p>
+                                        </div>
+                                        
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700">Punto Crítico del Journey <span class="text-red-500">*</span></label>
+                                            <input type="text" id="ux-journey" class="w-full p-2 border border-gray-300 rounded text-sm" placeholder="Ej: Comparación de precios / Checkout" oninput="validateField(this, 'text', 5)">
+                                            <p id="msg-ux-journey" class="validation-msg text-hint">Momento de la verdad en el recorrido.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-3 bg-gray-50 rounded-md border border-gray-200 space-y-2">
+                                        <label class="block text-xs font-bold text-teal-700">3. ARQUITECTURA & WIREFRAMES</label>
+                                        
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700">Estructura del Menú (Sitemap) <span class="text-red-500">*</span></label>
+                                            <textarea id="ux-sitemap" class="w-full p-2 border border-gray-300 rounded text-sm" rows="2" placeholder="Ej: Home > Categorías > Ficha > Carrito" oninput="validateField(this, 'longText', 10)"></textarea>
+                                            <p id="msg-ux-sitemap" class="validation-msg text-hint">Defina la navegación.</p>
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-700">Herramienta de Prototipado <span class="text-red-500">*</span></label>
+                                            <input type="text" id="ux-tool" class="w-full p-2 border border-gray-300 rounded text-sm" placeholder="Ej: Figma, Adobe XD, Balsamiq" oninput="validateField(this, 'text', 3)">
+                                            <p id="msg-ux-tool" class="validation-msg text-hint">¿Qué software usarán?</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <button onclick="saveCanvasData()" id="save-canvas-btn" class="w-full py-3 bg-gray-400 text-white text-sm font-bold rounded mt-3 cursor-not-allowed transition-colors duration-300" disabled>
+                                        🔒 COMPLETE DATOS DE UX PARA GUARDAR
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="simulate-btn" onclick="runSimulation()" class="w-full py-3 px-4 bg-gray-800 hover:bg-black text-white rounded-lg font-bold shadow-md transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            ⚡ TESTEAR DISEÑO Y UX
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card p-6 bg-blue-50 border border-blue-100">
+                    <h4 class="text-sm font-bold text-blue-800 mb-2">Ticket de Incidente UX</h4>
+                    <p id="assigned-ticket" class="text-xl font-mono text-blue-900 break-all">PENDIENTE</p>
+                    <p class="text-xs text-blue-600 mt-2">Se generará al validar el diseño.</p>
+                </div>
+
+            </div>
+
+            <div class="lg:col-span-8">
+                <div class="card h-full min-h-[400px] flex flex-col relative overflow-hidden border border-gray-200" id="output-container">
+                    
+                    <div class="bg-gray-100 border-b border-gray-200 p-3 flex justify-between items-center">
+                        <span class="text-xs font-mono text-gray-500">CONSOLE UX LAB • v2.0 (Design Mode)</span>
+                        <div class="flex space-x-1">
+                            <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow p-8 flex items-center justify-center bg-white relative">
+                        
+                        <div id="state-idle" class="text-center opacity-100 transition-opacity duration-300">
+                            <div class="text-6xl mb-4">📱</div>
+                            <h3 class="text-xl font-bold text-gray-400">Laboratorio UX en Espera</h3>
+                            <p class="text-gray-400 mt-2 max-w-md mx-auto">Defina la Identidad, Journey y Wireframes para testear la experiencia de usuario.</p>
+                        </div>
+
+                        <div id="state-loading" class="hidden text-center w-full max-w-md">
+                            <div class="mx-auto w-12 h-12 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mb-4"></div>
+                            <h3 class="text-lg font-bold text-teal-700 animate-pulse">Realizando Test de Usabilidad...</h3>
+                            <div class="mt-4 bg-gray-100 p-3 rounded font-mono text-xs text-left text-gray-600 h-24 overflow-hidden border border-gray-200">
+                                <p>> Analizando Wireframes...</p>
+                                <p>> Recorriendo Customer Journey...</p>
+                                <p>> Escaneando: <span id="scan-keyword" class="font-bold text-teal-600">...</span></p>
+                                <p>> Detectando fricciones de diseño...</p>
+                            </div>
+                        </div>
+
+                        <div id="state-result" class="hidden w-full max-w-3xl animate-slide-up">
+                            
+                            <div class="border-l-8 border-red-500 pl-6 py-2 mb-6">
+                                <div class="flex justify-between items-start">
+                                    <span class="inline-block px-3 py-1 bg-red-100 text-red-700 text-xs font-bold rounded mb-2 tracking-wide uppercase">Fallo de Diseño Detectado</span>
+                                    <span class="text-sm text-gray-400 font-mono" id="result-code">UX-404</span>
+                                </div>
+                                <h2 id="result-title" class="text-3xl font-extrabold text-gray-900 leading-tight mb-2"></h2>
+                                <p id="result-desc" class="text-lg text-gray-700 leading-relaxed"></p>
+                            </div>
+
+                            <div class="bg-red-50 rounded-lg border border-red-200 p-5 shadow-inner mb-6">
+                                <h4 class="text-sm font-bold text-red-700 mb-2 flex items-center">
+                                    <span class="text-xl mr-2">🛠️</span> ACCIONES DE CORRECCIÓN (ITERACIÓN)
+                                </h4>
+                                <p id="result-action" class="text-base font-medium text-red-700 leading-relaxed"></p>
+                            </div>
+                            
+                            <div class="bg-gray-100 rounded-lg border border-gray-200 p-5">
+                                <h4 class="text-sm font-bold text-gray-700 mb-3 flex items-center">
+                                    <span class="text-xl mr-2">📧</span> FEEDBACK DE DISEÑO AL TUTOR
+                                </h4>
+                                <pre id="email-output" class="text-xs bg-white text-gray-900 p-3 rounded overflow-x-auto whitespace-pre-wrap border border-gray-300"></pre>
+                                <button onclick="copyEmailToClipboard()" class="mt-3 w-full py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded">
+                                    Copiar Feedback (Enviar a Tutor)
+                                </button>
+                            </div>
+
+                            <div class="mt-8 flex justify-end">
+                                <button onclick="resetSimulation()" class="text-sm text-gray-500 hover:text-gray-800 underline">Nueva Iteración</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="absolute inset-0 pointer-events-none opacity-5" style="background-image: radial-gradient(#0d9488 1px, transparent 1px); background-size: 20px 20px;"></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- VALIDATION LOGIC ---
+        // Nuevos campos de validación basados en Unit 2
+        const validations = {
+            tutor: false,
+            groupId: false,
+            uxBrand: false,
+            uxPromise: false,
+            uxPersona: false,
+            uxPain: false,
+            uxJourney: false,
+            uxSitemap: false,
+            uxTool: false
+        };
+
+        function validateField(input, type, minVal) {
+            const val = input.value.trim();
+            const msgId = 'msg-' + input.id;
+            const msgEl = document.getElementById(msgId);
+            let isValid = false;
+            let msgText = "";
+
+            if (type === 'text' || type === 'longText') {
+                if (val.length >= minVal) {
+                    isValid = true;
+                    msgText = "✔ Correcto";
+                } else {
+                    msgText = `✘ Detallar más (mín. ${minVal} caracteres).`;
+                }
+            }
+
+            // UI Update
+            if (isValid) {
+                input.classList.remove('input-error');
+                input.classList.add('input-success');
+                if(msgEl) {
+                    msgEl.innerText = msgText;
+                    msgEl.className = 'validation-msg text-success';
+                }
+            } else {
+                input.classList.remove('input-success');
+                if(val.length > 0) input.classList.add('input-error'); 
+                if(msgEl) {
+                    msgEl.innerText = msgText;
+                    msgEl.className = 'validation-msg text-error';
+                }
+            }
+
+            // Mapping key
+            // Convierte 'ux-brand' a 'uxBrand'
+            let key = input.id.replace(/-([a-z])/g, (g) => g[1].toUpperCase()); 
+            if (input.id === 'tutor-name') key = 'tutor';
+            if (input.id === 'group-id') key = 'groupId';
+
+            if (validations.hasOwnProperty(key)) {
+                validations[key] = isValid;
+            }
+            
+            checkGlobalValidation();
+        }
+
+        function validateForm() {
+            const tutorSelect = document.getElementById('tutor-name');
+            if (tutorSelect.value !== "") {
+                validations.tutor = true;
+                tutorSelect.classList.add('input-success');
+            } else {
+                validations.tutor = false;
+                tutorSelect.classList.remove('input-success');
+            }
+            checkGlobalValidation();
+        }
+
+        function checkGlobalValidation() {
+            const allValid = Object.values(validations).every(v => v === true);
+            const btn = document.getElementById('save-canvas-btn');
+            
+            if (allValid) {
+                btn.disabled = false;
+                btn.innerText = "💾 Guardar Definiciones de Diseño";
+                btn.className = "w-full py-3 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded mt-3 transition-colors duration-300";
+            } else {
+                btn.disabled = true;
+                btn.innerText = "🔒 COMPLETE TODOS LOS CAMPOS DE UX/UI";
+                btn.className = "w-full py-3 bg-gray-400 text-white text-sm font-bold rounded mt-3 cursor-not-allowed transition-colors duration-300";
+            }
+        }
+
+
+        // --- DATABASE: 40 UX/UI CRISES (Based on Unit 2 Content) ---
+        const incidentsDB = {
+            'retail': [
+                // UX/UI Retail Scenarios
+                { title: "Menú Hamburguesa Roto en Mobile", desc: "El Wireframe Home Mobile diseñado en ${uxTool} tiene demasiados niveles. En el testeo, el usuario (${uxPersona}) no encuentra la categoría principal y abandona. La estructura (${uxSitemap}) es muy profunda.", points: ["Arquitectura: Aplanar el sitemap a máximo 3 niveles.", "UI: Rediseñar navegación móvil priorizando categorías top.", "Usabilidad: Test A/B de iconografía."], timeframe: "24 horas (Iteración rápida)." },
+                { title: "Checkout con Fricción", desc: "En el Customer Journey, el paso de '${uxJourney}' tiene 5 pantallas obligatorias. La tasa de abandono es 70%. El usuario siente frustración porque su dolor principal es '${uxPain}'.", points: ["UX: Implementar Guest Checkout (Compra sin registro).", "UI: Barra de progreso visible.", "Journey: Eliminar campos no esenciales del formulario."], timeframe: "48 horas." },
+                { title: "Identidad Visual Inconsistente", desc: "El diseño final no refleja el arquetipo '${uxBrand}'. Parece una plantilla genérica y no comunica '${uxPromise}'. El usuario no percibe valor diferencial.", points: ["Branding: Ajustar paleta de colores y tipografía al arquetipo.", "UI: Crear Moodboard de inspiración.", "Visual: Revisar fotografía de producto."], timeframe: "72 horas." },
+                { title: "Buscador No Encuentra Nada", desc: "El buscador interno no maneja sinónimos ni errores de tipeo. Si el usuario busca 'zapas' en vez de 'zapatillas', da 0 resultados. Bloqueo total en navegación.", points: ["Arquitectura: Definir taxonomía y etiquetas.", "UX: Diseñar página de 'Sin Resultados' con recomendaciones.", "Tech: Configurar búsqueda elástica."], timeframe: "48 horas." },
+                { title: "Falta de Contraste (Accesibilidad)", desc: "Los botones de compra (CTA) tienen bajo contraste con el fondo. Usuarios con visión reducida o bajo sol no los ven. Incumple pautas WCAG.", points: ["UI: Aumentar contraste a ratio 4.5:1.", "Accesibilidad: Testear con herramientas de daltonismo.", "Diseño: Definir estado 'Hover' y 'Active' claros."], timeframe: "24 horas." },
+                { title: "Ficha de Producto Incompleta", desc: "La ficha de producto en el wireframe no ataca el dolor '${uxPain}'. Falta información crítica (medidas/materiales) para la decisión de compra.", points: ["Contenido: Reestructurar jerarquía de info en ficha.", "UX: Agregar guía de talles interactiva.", "Copy: Redactar descripciones persuasivas."], timeframe: "1 semana." },
+                { title: "Pop-ups Intrusivos", desc: "Se diseñó un pop-up de Newsletter que aparece a los 2 segundos. Tapa toda la pantalla en mobile. El usuario (${uxPersona}) cierra la web inmediatamente.", points: ["UX: Mover pop-up a 'Exit Intent' (intención de salida).", "UI: Reducir tamaño y facilitar el cierre (X visible).", "Estrategia: Ofrecer incentivo real por el email."], timeframe: "Inmediato." },
+                { title: "Carga Lenta por Imágenes", desc: "El diseño visual propone imágenes 4K en el Home. El tiempo de carga es 8 segundos. Afecta el SEO y la paciencia del usuario.", points: ["Performance: Definir formato WebP y compresión.", "UI: Usar Lazy Loading (carga diferida).", "Diseño: Balancear estética con velocidad."], timeframe: "48 horas." },
+                { title: "Filtros Confusos", desc: "En el listado de productos, los filtros no corresponden a los atributos mentales del usuario. No pueden filtrar por 'Ocasión de uso'.", points: ["Arquitectura: Card Sorting para renombrar filtros.", "UX: Implementar filtros facetados.", "Mobile: Diseñar modal de filtros full-screen."], timeframe: "1 semana." },
+                { title: "Error en Pasarela de Pago", desc: "El diseño del checkout no muestra claramente los métodos de pago aceptados ni sellos de seguridad. Genera desconfianza al final del journey.", points: ["UI: Agregar logos de tarjetas y seguridad visibles.", "UX: Mensajes de error claros en validación de tarjeta.", "Trust: Testimonios cortos en checkout."], timeframe: "48 horas." }
+            ],
+            'b2b': [
+                // UX/UI B2B Scenarios
+                { title: "Formulario de Contacto Eterno", desc: "El formulario de lead pide 15 datos obligatorios (CUIT, Razón Social, etc.). El Buyer Persona (${uxPersona}) no tiene tiempo y se va. Ignora el dolor '${uxPain}'.", points: ["UX: Reducir campos a 3 (Nombre, Email, Empresa).", "Estrategia: Usar enriquecimiento de datos posterior.", "UI: Dividir formulario en pasos (Typeform style)."], timeframe: "48 horas." },
+                { title: "Navegación Técnica Confusa", desc: "La estructura '${uxSitemap}' mezcla productos con servicios de post-venta. El ingeniero de compras no encuentra las fichas técnicas.", points: ["Arquitectura: Separar Catálogo de Centro de Recursos.", "UX: Menú con mega-desplegable categorizado.", "Contenido: Fichas técnicas descargables (PDF) visibles."], timeframe: "1 semana." },
+                { title: "Identidad Demasiado Informal", desc: "El arquetipo '${uxBrand}' se aplicó con colores neón y tipografía 'comic'. Los clientes corporativos desconfían de la seriedad de la empresa.", points: ["Branding: Volver a paleta corporativa (Azul/Gris/Neutro).", "UI: Tipografía Sans-serif limpia y profesional.", "Visual: Usar fotos de industria real, no stock genérico."], timeframe: "72 horas." },
+                { title: "Falta de 'Social Proof'", desc: "El Wireframe de la Home no incluye logos de clientes actuales ni casos de éxito. El usuario B2B necesita validación de pares para decidir.", points: ["Contenido: Sección de 'Confían en nosotros'.", "UX: Casos de estudio con métricas reales.", "Diseño: Carrusel de logos en escala de grises."], timeframe: "24 horas." },
+                { title: "Buscador de Repuestos Roto", desc: "El buscador no permite buscar por 'Número de Parte' o 'SKU', vital para el B2B. El usuario no puede reponer stock.", points: ["Funcionalidad: Búsqueda avanzada por SKU.", "UX: Autocompletado inteligente.", "UI: Visualización de resultados en lista compacta."], timeframe: "1 semana." },
+                { title: "Login Oculto", desc: "El acceso a la 'Zona de Clientes' está escondido en el footer. Los distribuidores no saben dónde descargar sus listas de precios.", points: ["UI: Botón de 'Área Clientes' destacado en Header.", "Arquitectura: Acceso directo desde Home.", "UX: Recordar usuario/contraseña."], timeframe: "24 horas." },
+                { title: "CTA Poco Claro", desc: "El botón principal dice 'Enviar'. El usuario no sabe si descarga un catálogo, pide cotización o agenda reunión.", points: ["Microcopy: Cambiar a 'Solicitar Cotización' o 'Descargar Catálogo'.", "UI: Diferenciar CTA primario de secundario.", "UX: Feedback visual al hacer clic."], timeframe: "Inmediato." },
+                { title: "Tabla de Precios Ilegible en Móvil", desc: "La tabla comparativa de servicios se rompe en pantallas pequeñas. Es imposible leer las columnas. El gerente (${uxPersona}) lo ve desde su celular.", points: ["Responsive: Convertir tabla en tarjetas para móvil.", "UI: Scroll horizontal con indicador.", "UX: Ocultar columnas menos relevantes en móvil."], timeframe: "48 horas." },
+                { title: "Página 404 Sin Salida", desc: "Un enlace roto lleva a una página 404 vacía. El usuario queda en un callejón sin salida y cierra la pestaña.", points: ["UX: Diseñar 404 con buscador y enlaces clave.", "Copy: Mensaje amigable y de ayuda.", "Tech: Redirección automática a Home."], timeframe: "24 horas." },
+                { title: "Imágenes de Baja Calidad", desc: "Las fotos de la maquinaria están pixeladas. No se aprecian los detalles de calidad que promete '${uxPromise}'.", points: ["Producción: Nueva sesión de fotos industrial.", "UI: Zoom de alta resolución en productos.", "Video: Agregar videos 360 del producto."], timeframe: "1 semana." }
+            ],
+            'services': [
+                // UX/UI Services Scenarios
+                { title: "Tabla de Pricing Confusa", desc: "El usuario (${uxPersona}) no entiende la diferencia entre el plan 'Pro' y 'Enterprise'. El diseño visual no destaca el valor. Fricción en '${uxJourney}'.", points: ["UI: Destacar el plan recomendado.", "Copy: Comparativa clara de funcionalidades (Checklist).", "UX: Tooltips explicando términos técnicos."], timeframe: "48 horas." },
+                { title: "Onboarding Inexistente", desc: "Al registrarse, el usuario cae en un dashboard vacío ('Empty State'). No sabe por dónde empezar y se frustra.", points: ["UX: Diseñar tour guiado de bienvenida.", "UI: Checklist de 'Primeros pasos'.", "Contenido: Plantillas pre-cargadas de ejemplo."], timeframe: "1 semana." },
+                { title: "Promesa '${uxPromise}' No Visible", desc: "La Landing Page habla de características técnicas pero no comunica la promesa de valor principal. El usuario no conecta emocionalmente.", points: ["Hero Section: Rediseñar título y bajada.", "Visual: Video explicativo de 1 minuto.", "Copy: Enfocar en beneficios, no features."], timeframe: "24 horas." },
+                { title: "Navegación Circular", desc: "El Sitemap '${uxSitemap}' tiene enlaces que llevan al usuario al mismo lugar una y otra vez. Sensación de estar perdido.", points: ["Arquitectura: Simplificar flujo de navegación.", "UI: Breadcrumbs (Migas de pan) visibles.", "UX: Mapa de sitio en el footer."], timeframe: "48 horas." },
+                { title: "Testimonios Falsos", desc: "El diseño usa fotos de stock para los testimonios. Se nota falso y daña la credibilidad de la marca '${uxBrand}'.", points: ["Contenido: Usar fotos reales de clientes (con permiso).", "Video: Testimonios en video.", "Link: Enlace a LinkedIn del cliente (validación)."], timeframe: "72 horas." },
+                { title: "Botón de Cancelar Oculto", desc: "Patrón oscuro (Dark Pattern): Es imposible encontrar cómo darse de baja. Esto genera quejas en redes sociales.", points: ["Ética UX: Hacer visible la opción de cancelar.", "Retention: Ofrecer pausa o descuento antes de cancelar.", "UI: Ubicación estándar en configuración de cuenta."], timeframe: "Inmediato." },
+                { title: "Colores sin Jerarquía", desc: "Todo el sitio usa el color primario de la marca. No se distingue qué es botón, qué es título y qué es fondo.", points: ["UI: Definir regla 60-30-10 de color.", "Accesibilidad: Reservar color fuerte solo para acciones.", "Diseño: Usar espacios en blanco para separar."], timeframe: "48 horas." },
+                { title: "Formulario de Demo Roto", desc: "El calendario para agendar demo no carga en Safari. Se están perdiendo el 30% de los leads cualificados.", points: ["QA: Testear en todos los navegadores.", "Tech: Integrar Calendly o similar.", "UX: Opción alternativa (Email/WhatsApp)."], timeframe: "24 horas." },
+                { title: "Tipografía Ilegible", desc: "Se eligió una fuente 'Thin' (fina) gris claro sobre fondo blanco. Es elegante pero imposible de leer. Afecta el dolor '${uxPain}'.", points: ["Tipografía: Aumentar peso y contraste.", "UI: Tamaño base 16px mínimo.", "Lecturabilidad: Aumentar interlineado."], timeframe: "Inmediato." },
+                { title: "Footer Desorganizado", desc: "El pie de página es un basurero de enlaces desordenados. El usuario no encuentra 'Soporte' ni 'Legales'.", points: ["Arquitectura: Agrupar enlaces por temática.", "UI: Diseño en columnas claras.", "UX: Destacar vías de contacto."], timeframe: "24 horas." }
+            ],
+            'dnvb': [
+                // UX/UI DNVB Scenarios
+                { title: "Storytelling Desconectado", desc: "La marca es '${uxBrand}' pero la web parece un supermercado genérico. No se cuenta la historia ni el propósito. El nicho no se identifica.", points: ["Branding: Sección 'Sobre Nosotros' potente en Home.", "Visual: Fotos de lifestyle, no solo producto.", "Copy: Tono de voz consistente con el arquetipo."], timeframe: "1 semana." },
+                { title: "Fotos No Cargan en 4G", desc: "El sitio es muy visual pero pesadísimo. El usuario móvil (Instagram traffic) abandona antes de ver el producto estrella.", points: ["Performance: Optimizar imágenes para móvil.", "Tech: Servidor CDN.", "UX: Placeholders de carga (esqueletos)."], timeframe: "48 horas." },
+                { title: "Unboxing Digital Pobre", desc: "La experiencia de compra web no anticipa la experiencia física. Falta emoción en el journey '${uxJourney}'.", points: ["UX: Página de confirmación de compra 'celebratoria'.", "Email: Secuencia de 'Tu pedido se está preparando'.", "UI: Animaciones sutiles al comprar."], timeframe: "72 horas." },
+                { title: "Sin Guía de Talles/Uso", desc: "El producto es de nicho y requiere explicación. Al no haber guía clara, el usuario teme equivocarse y no compra. Dolor: '${uxPain}'.", points: ["Contenido: Video tutorial de uso/talle.", "UI: Calculadora de talle interactiva.", "Chat: Botón de consulta rápida a experto."], timeframe: "48 horas." },
+                { title: "Feed de Instagram Roto", desc: "El widget de Instagram en el footer está roto. Muestra un error de API. Da imagen de descuido o marca abandonada.", points: ["Tech: Actualizar token de API o quitar widget.", "Diseño: Reemplazar con galería estática curada.", "Social: Enlace directo al perfil."], timeframe: "Inmediato." },
+                { title: "Navegación Confusa en Móvil", desc: "El menú hamburguesa tapa el carrito de compras. Error grave de diseño UI en la herramienta '${uxTool}'.", points: ["UI: Separar zonas táctiles (Header).", "Prototipado: Testear en dispositivo real.", "Navegación: Barra de navegación inferior (Tab bar)."], timeframe: "24 horas." },
+                { title: "Falta de Propuesta de Valor", desc: "En el 'Above the Fold' (pantalla principal) no se lee la promesa '${uxPromise}'. Solo hay una foto abstracta.", points: ["Hero: Titular claro + Botón de acción.", "UX: Test de los 5 segundos.", "Diseño: Oscurecer foto para leer texto."], timeframe: "24 horas." },
+                { title: "Carrito Difícil de Editar", desc: "El usuario agregó un producto por error y no encuentra cómo borrarlo o cambiar cantidad en el carrito lateral.", points: ["UI: Icono de papelera visible.", "UX: Control de cantidad (+/-) grande.", "Feedback: Mensaje de 'Producto eliminado'."], timeframe: "48 horas." },
+                { title: "Estética 'Template'", desc: "El sitio luce igual a la competencia. No hay diferenciación visual. El usuario '${uxPersona}' las confunde.", points: ["UI: Personalizar iconos y botones.", "Branding: Aplicar tramas o texturas de marca.", "Layout: Romper la grilla estándar de Bootstrap."], timeframe: "1 semana." },
+                { title: "Botón de WhatsApp Molesto", desc: "El botón flotante de chat tapa el botón de 'Agregar al Carrito' en celulares. Impide la compra.", points: ["UI: Mover chat a la izquierda o dar margen inferior.", "UX: Ocultar chat en el checkout.", "Analítica: Verificar tasa de conversión móvil."], timeframe: "Inmediato." }
+            ]
+        };
+
+        const keywordsDB = {
+            'retail': ['Checkout', 'Menú', 'Filtros', 'Catálogo', 'Móvil'],
+            'b2b': ['Lead', 'Ficha Técnica', 'Cotización', 'Formulario', 'Trust'],
+            'services': ['Pricing', 'Onboarding', 'Dashboard', 'Demo', 'Suscripción'],
+            'dnvb': ['Story', 'Unboxing', 'Instagram', 'Nicho', 'Lifestyle']
+        };
+
+        let canvasData = null;
+        let currentTicket = "PENDIENTE";
+
+        function generateTicketID(groupId) {
+            const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+            const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `TICKET-UX-${groupId.replace(/[^a-zA-Z0-9]/g, '')}-${randomPart}`;
+        }
+
+        function toggleCanvasForm() {
+            const content = document.getElementById('canvas-form-content');
+            const arrow = document.getElementById('canvas-arrow');
+            content.classList.toggle('open');
+            arrow.classList.toggle('rotate-180');
+        }
+
+        function saveCanvasData() {
+            if (document.getElementById('save-canvas-btn').disabled) return;
+
+            const data = {};
+            // IDs actualizados para UX/UI
+            const ids = ['ux-brand', 'ux-promise', 'ux-persona', 'ux-pain', 'ux-journey', 'ux-sitemap', 'ux-tool'];
+            
+            ids.forEach(key => {
+                const el = document.getElementById(key);
+                // Convertir id kebab-case a camelCase (ux-brand -> uxBrand)
+                const cleanKey = key.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+                data[cleanKey] = el ? el.value.trim() : '';
+            });
+
+            const tutorName = document.getElementById('tutor-name').value;
+            const groupId = document.getElementById('group-id').value;
+
+            canvasData = data;
+            currentTicket = generateTicketID(groupId);
+            document.getElementById('assigned-ticket').innerText = currentTicket;
+
+            // UI Feedback
+            document.getElementById('simulate-btn').disabled = false;
+            document.getElementById('canvas-status-icon').innerText = '🟢';
+            document.getElementById('canvas-status-icon').classList.remove('text-red-500');
+            document.getElementById('canvas-status-icon').classList.add('text-green-500');
+            document.getElementById('save-canvas-btn').innerText = '✅ Diseño Validado';
+            document.getElementById('save-canvas-btn').classList.remove('bg-gray-400');
+            document.getElementById('save-canvas-btn').classList.add('bg-green-600', 'hover:bg-green-700');
+            
+            toggleCanvasForm(); 
+            alert("¡Definiciones de Diseño cargadas! Ahora ejecute el Test de Usabilidad.");
+        }
+
+        function runSimulation() {
+            if (!canvasData) return;
+
+            document.getElementById('state-idle').classList.add('hidden');
+            document.getElementById('state-result').classList.add('hidden');
+            document.getElementById('state-loading').classList.remove('hidden');
+            
+            const model = document.getElementById('business-model').value;
+            let scanCount = 0;
+            const scanInterval = setInterval(() => {
+                const words = keywordsDB[model] || keywordsDB['retail'];
+                document.getElementById('scan-keyword').innerText = words[scanCount % words.length];
+                scanCount++;
+            }, 250);
+
+            setTimeout(() => {
+                clearInterval(scanInterval);
+                generateCrisis(model, document.getElementById('tutor-name').value, document.getElementById('group-id').value);
+            }, 2500);
+        }
+
+        function generateCrisis(model, tutorName, groupId) {
+            const scenarios = incidentsDB[model] || incidentsDB['retail'];
+            const incidentTemplate = scenarios[Math.floor(Math.random() * scenarios.length)];
+            const code = "UX-" + Math.floor(Math.random() * 900 + 100);
+            
+            let incidentDesc = incidentTemplate.desc;
+            // Interpolación de variables de UX
+            for (const key in canvasData) {
+                const placeholder = new RegExp('\\$\\{' + key + '\\}', 'g');
+                incidentDesc = incidentDesc.replace(placeholder, canvasData[key] || 'N/A');
+            }
+
+            document.getElementById('result-title').innerText = incidentTemplate.title;
+            document.getElementById('result-desc').innerText = incidentDesc;
+            document.getElementById('result-action').innerText = `TIEMPO DE ITERACIÓN: ${incidentTemplate.timeframe}. Se requiere corrección en Wireframes/Prototipo.`;
+            document.getElementById('result-code').innerText = code;
+            
+            const actionPoints = incidentTemplate.points.map(p => `• ${p}`).join('\n');
+
+            const emailBody = 
+`Asunto: [FEEDBACK DISEÑO] FALLO ${code} | ${groupId}
+Para: ${tutorName}
+
+REPORTE DE TEST DE USABILIDAD (ENTREGABLE 2)
+--------------------------------------------------
+ID Ticket: ${currentTicket}
+Grupo: ${groupId}
+
+DEFINICIONES DE DISEÑO CARGADAS:
+- Arquetipo: ${canvasData.uxBrand}
+- Buyer Persona: ${canvasData.uxPersona}
+- Dolor Principal: ${canvasData.uxPain}
+- Herramienta: ${canvasData.uxTool}
+
+FALLO DE EXPERIENCIA (UX) DETECTADO:
+${incidentTemplate.title.toUpperCase()}
+${incidentDesc}
+
+ACCIONES DE CORRECCIÓN SUGERIDAS:
+${actionPoints}
+
+Tiempo para Iterar: ${incidentTemplate.timeframe}
+--------------------------------------------------`;
+            
+            document.getElementById('email-output').innerText = emailBody;
+
+            document.getElementById('state-loading').classList.add('hidden');
+            document.getElementById('state-result').classList.remove('hidden');
+        }
+
+        function resetSimulation() {
+            document.getElementById('state-result').classList.add('hidden');
+            document.getElementById('state-idle').classList.remove('hidden');
+            document.getElementById('simulate-btn').disabled = true;
+            
+            document.getElementById('canvas-form-content').classList.add('open');
+            document.getElementById('canvas-status-icon').innerText = '🔴';
+            document.getElementById('canvas-status-icon').classList.add('text-red-500');
+            document.getElementById('canvas-status-icon').classList.remove('text-green-500');
+            
+            checkGlobalValidation();
+        }
+
+        function copyEmailToClipboard() {
+            const emailText = document.getElementById('email-output').innerText;
+            navigator.clipboard.writeText(emailText).then(() => alert("Feedback copiado."));
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+             checkGlobalValidation();
+        });
+    </script>
+</body>
+</html>
